@@ -1,5 +1,7 @@
 # resource-registry
 
+[![CI](https://github.com/hermez-agency/resource-registry/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/hermez-agency/resource-registry/actions/workflows/ci.yml)
+
 A metadata registry keyed by JSON-LD IRI, with similarity lookup for when the
 exact IRI is unknown.
 
