@@ -29,9 +29,25 @@ export function getResource<T = BaseJsonLdItemInterface>(
   return undefined
 }
 
+export interface CreateResourceOptions {
+  /** Replace an existing entry on purpose: no development warning. */
+  replace?: boolean
+}
+
 export function createResource<
   T extends BaseJsonLdItemInterface = BaseJsonLdItemInterface,
->(id: JsonLdIri, resource: Omit<T, "@id">): T {
+>(id: JsonLdIri, resource: Omit<T, "@id">, options: CreateResourceOptions = {}): T {
+  if (
+    process.env.NODE_ENV !== "production" &&
+    !options.replace &&
+    id in resourceRegistered
+  ) {
+    console.warn(
+      `[resource-registry] The IRI "${id}" is already registered: the previous resource is replaced. ` +
+        "Pass { replace: true } as third argument to replace it on purpose."
+    )
+  }
+
   const built = { ...resource, "@id": id } as T
 
   addResource(built)
