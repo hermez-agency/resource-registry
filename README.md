@@ -31,10 +31,12 @@ pnpm add resource-registry
 
 ## API
 
-### `createResource(iri, resource)`
+### `createResource(iri, resource, options?)`
 
 Registers a resource under its IRI and returns the built object. Reusing the
-same IRI replaces the previous entry.
+same IRI replaces the previous entry; outside production, a `console.warn`
+names the IRI so a collision between two libraries does not go unnoticed. Pass
+`{ replace: true }` to replace on purpose, without the warning.
 
 ```ts
 const articles = createResource("articles", { "@type": "Article" })
@@ -51,10 +53,10 @@ carrying an `@id` — convenient when starting from an item returned by the API.
 Finds the resource closest to a query. An exact IRI match always wins;
 otherwise each candidate is scored:
 
-| Criterion | Points |
-| --- | --- |
-| Same `@type` | 20 |
-| Each shared `@for` tag | 10 |
+| Criterion              | Points |
+| ---------------------- | ------ |
+| Same `@type`           | 20     |
+| Each shared `@for` tag | 10     |
 
 The highest score wins, and a score of zero returns nothing. Two shared tags are
 therefore worth exactly as much as a type match; on a tie, the resource

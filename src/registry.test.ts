@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { createResource, getResource, resourceRegistered } from "@/ResourceInterface"
 import { searchMetaData } from "@/SearchMetaData"
 
@@ -34,6 +34,37 @@ describe("createResource / getResource", () => {
     createResource("articles", { "@type": "Article", name: "Second" })
     expect(getResource<{ name: string }>("articles")?.name).toBe("Second")
     expect(Object.keys(resourceRegistered)).toHaveLength(1)
+  })
+
+  describe("overwrite warning", () => {
+    afterEach(() => {
+      vi.unstubAllEnvs()
+      vi.restoreAllMocks()
+    })
+
+    it("warns, naming the IRI, when an existing IRI is overwritten", () => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+      createResource("articles", { "@type": "Article" })
+      expect(warn).not.toHaveBeenCalled()
+      createResource("articles", { "@type": "Article" })
+      expect(warn).toHaveBeenCalledOnce()
+      expect(warn.mock.calls[0][0]).toContain('"articles"')
+    })
+
+    it("stays silent with { replace: true }", () => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+      createResource("articles", { "@type": "Article" })
+      createResource("articles", { "@type": "Article" }, { replace: true })
+      expect(warn).not.toHaveBeenCalled()
+    })
+
+    it("stays silent in production", () => {
+      vi.stubEnv("NODE_ENV", "production")
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+      createResource("articles", { "@type": "Article" })
+      createResource("articles", { "@type": "Article" })
+      expect(warn).not.toHaveBeenCalled()
+    })
   })
 
   it('stores "__proto__" as a plain IRI without touching any prototype', () => {
