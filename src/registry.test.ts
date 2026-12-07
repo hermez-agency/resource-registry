@@ -128,6 +128,36 @@ describe("searchMetaData", () => {
     expect(found).toMatchObject({ "@id": "parTags" })
   })
 
+  it("with strictType, ignores candidates of another @type", () => {
+    createResource("parTags", {
+      "@type": "Autre",
+      "@for": ["blog", "public"],
+    })
+    createResource("parType", { "@type": "Article" })
+
+    const query = {
+      "@id": "",
+      "@type": "Article",
+      "@for": ["blog", "public"],
+    }
+
+    // Without the option, two shared tags (20) tie the type and the first wins.
+    expect(searchMetaData(query)).toMatchObject({ "@id": "parTags" })
+    expect(searchMetaData(query, { strictType: true })).toMatchObject({
+      "@id": "parType",
+    })
+  })
+
+  it("with strictType, returns undefined when no candidate has the type", () => {
+    createResource("parTags", { "@type": "Autre", "@for": ["blog"] })
+    expect(
+      searchMetaData(
+        { "@id": "", "@type": "Article", "@for": ["blog"] },
+        { strictType: true }
+      )
+    ).toBeUndefined()
+  })
+
   it("keeps the first registered when two candidates tie", () => {
     // Two shared tags are worth exactly as much as a type match, and the
     // comparison is strictly greater, so the first one registered wins.
