@@ -50,7 +50,7 @@ const articles = createResource("articles", { "@type": "Article" })
 Reads a resource by IRI. Accepts either the string or any JSON-LD object
 carrying an `@id` — convenient when starting from an item returned by the API.
 
-### `searchMetaData(query)`
+### `searchMetaData(query, options?)`
 
 Finds the resource closest to a query. An exact IRI match always wins;
 otherwise each candidate is scored:
@@ -70,6 +70,24 @@ createResource("articleFull", { "@type": "Article", "@for": ["detail"] })
 
 searchMetaData({ "@id": "", "@type": "Article", "@for": ["detail"] })
 // → articleFull (20 + 10) over articleCard (20)
+```
+
+Pass `{ strictType: true }` to drop every candidate whose `@type` differs from
+the query's; the remaining ones are then ranked by their shared `@for` tags.
+Without the option, scores are unchanged. The filter applies only when the
+query carries a `@type`.
+
+```ts
+createResource("tagList", { "@type": "Tag", "@for": ["blog", "public"] })
+createResource("articleForm", { "@type": "Article" })
+
+searchMetaData({ "@id": "", "@type": "Article", "@for": ["blog", "public"] })
+// → tagList (two tags = 20, tied with the type; the first registered wins)
+searchMetaData(
+  { "@id": "", "@type": "Article", "@for": ["blog", "public"] },
+  { strictType: true }
+)
+// → articleForm
 ```
 
 The `@for` tag exists to hold several resources of the same type apart by
